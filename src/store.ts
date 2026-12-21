@@ -1,4 +1,9 @@
-import type { MyProfile, Profile } from "./types/profile";
+import type { MyProfile } from "./types/profile";
+import { profiles } from "./data/profiles";
+
+// 現在の候補（src/data/profiles.ts）に存在する id のみ有効とする。
+// 旧バージョンのアプリ内追加ユーザーなど、候補にいない id の記録は読み込み時に捨てる。
+const validProfileIds = new Set(profiles.map((profile) => profile.id));
 
 export type SwipeAction = "like" | "pass" | "super";
 
@@ -35,7 +40,6 @@ export type JunderState = {
   filters: Filters;
   blocked: number[];
   reported: number[];
-  customProfiles: Profile[];
 };
 
 export const STORAGE_KEY = "junder-v1";
@@ -58,7 +62,6 @@ export const defaultState: JunderState = {
   filters: { maxDistance: MAX_DISTANCE_LIMIT, tag: null },
   blocked: [],
   reported: [],
-  customProfiles: [],
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -93,6 +96,7 @@ export function loadState(): JunderState {
           (item): item is SwipeRecord =>
             isRecord(item) &&
             typeof item.profileId === "number" &&
+            validProfileIds.has(item.profileId) &&
             (item.action === "like" || item.action === "pass" || item.action === "super") &&
             typeof item.at === "number"
         )
@@ -103,6 +107,7 @@ export function loadState(): JunderState {
           (item): item is MatchRecord =>
             isRecord(item) &&
             typeof item.profileId === "number" &&
+            validProfileIds.has(item.profileId) &&
             typeof item.at === "number"
         )
       : [];
@@ -111,7 +116,7 @@ export function loadState(): JunderState {
     if (isRecord(parsed.chats)) {
       for (const [key, value] of Object.entries(parsed.chats)) {
         const id = Number(key);
-        if (!Number.isFinite(id) || !Array.isArray(value)) {
+        if (!Number.isFinite(id) || !validProfileIds.has(id) || !Array.isArray(value)) {
           continue;
         }
         chats[id] = value.filter(
@@ -129,7 +134,7 @@ export function loadState(): JunderState {
     if (isRecord(parsed.unread)) {
       for (const [key, value] of Object.entries(parsed.unread)) {
         const id = Number(key);
-        if (Number.isFinite(id) && typeof value === "number" && value > 0) {
+        if (Number.isFinite(id) && validProfileIds.has(id) && typeof value === "number" && value > 0) {
           unread[id] = value;
         }
       }
@@ -140,7 +145,7 @@ export function loadState(): JunderState {
       matches,
       chats,
       unread,
-      newMatches: toNumberArray(parsed.newMatches),
+      newMatches: toNumberArray(parsed.newMatches).filter((id) => validProfileIds.has(id)),
       myProfile: {
         name: typeof myProfileRaw.name === "string" ? myProfileRaw.name : defaultMyProfile.name,
         age: typeof myProfileRaw.age === "number" ? myProfileRaw.age : defaultMyProfile.age,
@@ -154,24 +159,10 @@ export function loadState(): JunderState {
             : MAX_DISTANCE_LIMIT,
         tag: typeof filtersRaw.tag === "string" ? filtersRaw.tag : null,
       },
-      blocked: toNumberArray(parsed.blocked),
-      reported: toNumberArray(parsed.reported),
-      customProfiles: Array.isArray(parsed.customProfiles)
-        ? parsed.customProfiles.filter(
-            (item): item is Profile =>
-              isRecord(item) &&
-              typeof item.id === "number" &&
-              typeof item.name === "string" &&
-              typeof item.age === "number" &&
-              typeof item.bio === "string" &&
-              typeof item.image === "string" &&
-              item.image.startsWith("data:image/") &&
-              typeof item.matchRate === "number" &&
-              typeof item.distanceKm === "number" &&
-              Array.isArray(item.tags) &&
-              Array.isArray(item.replies)
-          )
-        : [],
+      blocked: toNumberArray(parsed.blocked).filter((id) => validProfileIds.has(id)),
+      reported: toNumberArray(parsed.reported).filter((id) => validProfileIds.has(id)),
+      // 旧バージョンで保存された customProfiles（アプリ内追加ユーザー）は
+      // v3.0.1で機能を廃止したため読み込まない。キーが残っていても無視する。
     };
   } catch {
     return defaultState;

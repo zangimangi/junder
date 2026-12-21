@@ -1,7 +1,7 @@
 import { DownloadIcon, FlameIcon, SlidersIcon, UserIcon } from "./icons";
 import "./Header.css";
 
-export const APP_VERSION = "v3.0.0";
+export const APP_VERSION = "v3.0.1";
 
 type HeaderProps = {
   showInstall: boolean;

@@ -5,33 +5,11 @@
   background: #fff;
 }
 
-.screen-heading-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px 6px;
-}
-
 .screen-heading {
   margin: 0;
+  padding: 14px 18px 6px;
   font-size: 20px;
   font-weight: 800;
-}
-
-.add-user-button {
-  border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  background: linear-gradient(90deg, #fd267a, #ff7854);
-  color: #fff;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(253, 38, 122, 0.3);
-}
-
-.add-user-button:active {
-  transform: scale(0.96);
 }
 
 .screen-empty {

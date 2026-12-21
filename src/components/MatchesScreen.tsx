@@ -13,18 +13,12 @@ export type MatchListItem = {
 type MatchesScreenProps = {
   items: MatchListItem[];
   onOpenChat: (profile: Profile) => void;
-  onAddUser: () => void;
 };
 
-export function MatchesScreen({ items, onOpenChat, onAddUser }: MatchesScreenProps): React.JSX.Element {
+export function MatchesScreen({ items, onOpenChat }: MatchesScreenProps): React.JSX.Element {
   return (
     <div className="matches-screen">
-      <div className="screen-heading-row">
-        <h2 className="screen-heading">マッチ</h2>
-        <button type="button" className="add-user-button" onClick={onAddUser}>
-          ＋追加
-        </button>
-      </div>
+      <h2 className="screen-heading">マッチ</h2>
       {items.length === 0 ? (
         <div className="screen-empty">
           <p className="screen-empty-title">まだマッチがありません</p>
