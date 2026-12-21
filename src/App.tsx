@@ -12,6 +12,7 @@ import { ChatScreen } from "./components/ChatScreen";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { FilterSheet } from "./components/FilterSheet";
 import { CardMenuSheet } from "./components/CardMenuSheet";
+import { AddUserSheet } from "./components/AddUserSheet";
 
 import { allTags, profiles } from "./data/profiles";
 import {
@@ -55,8 +56,8 @@ const detectIOS = (): boolean => {
   );
 };
 
-const profileById = (id: number): Profile | undefined =>
-  profiles.find((profile) => profile.id === id);
+const findIn = (list: Profile[], id: number): Profile | undefined =>
+  list.find((profile) => profile.id === id);
 
 export default function App(): React.JSX.Element {
   const [store, setStore] = useState<JunderState>(loadState);
@@ -75,6 +76,7 @@ export default function App(): React.JSX.Element {
 
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [menuProfile, setMenuProfile] = useState<Profile | null>(null);
+  const [addUserOpen, setAddUserOpen] = useState<boolean>(false);
 
   const [isStandalone] = useState<boolean>(detectStandalone);
   const [isIOS] = useState<boolean>(detectIOS);
@@ -138,9 +140,14 @@ export default function App(): React.JSX.Element {
 
   // ---- deck ----
 
+  const allProfiles = useMemo<Profile[]>(
+    () => [...profiles, ...store.customProfiles],
+    [store.customProfiles]
+  );
+
   const candidates = useMemo<Profile[]>(() => {
     const swipedIds = new Set(store.swipes.map((record) => record.profileId));
-    return profiles.filter(
+    return allProfiles.filter(
       (profile) =>
         !swipedIds.has(profile.id) &&
         !store.blocked.includes(profile.id) &&
@@ -148,7 +155,7 @@ export default function App(): React.JSX.Element {
         profile.distanceKm <= store.filters.maxDistance &&
         (store.filters.tag === null || profile.tags.includes(store.filters.tag))
     );
-  }, [store.swipes, store.blocked, store.reported, store.filters]);
+  }, [allProfiles, store.swipes, store.blocked, store.reported, store.filters]);
 
   const currentProfile: Profile | undefined = candidates[0];
   const stackProfiles = candidates.slice(0, 3);
@@ -156,7 +163,7 @@ export default function App(): React.JSX.Element {
   const filterActive =
     store.filters.maxDistance < 50 || store.filters.tag !== null;
   const allSeen =
-    profiles.every(
+    allProfiles.every(
       (profile) =>
         store.swipes.some((record) => record.profileId === profile.id) ||
         store.blocked.includes(profile.id) ||
@@ -362,6 +369,39 @@ export default function App(): React.JSX.Element {
     [notify]
   );
 
+  // ---- custom profiles ----
+
+  const addCustomProfile = useCallback(
+    (profile: Profile): void => {
+      setStore((prev) => ({
+        ...prev,
+        customProfiles: [...prev.customProfiles, profile],
+      }));
+      notify(`${profile.name}を追加しました`);
+    },
+    [notify]
+  );
+
+  const deleteCustomProfile = useCallback((profile: Profile): void => {
+    setStore((prev) => {
+      const chats = { ...prev.chats };
+      delete chats[profile.id];
+      const unread = { ...prev.unread };
+      delete unread[profile.id];
+      return {
+        ...prev,
+        customProfiles: prev.customProfiles.filter((item) => item.id !== profile.id),
+        swipes: prev.swipes.filter((record) => record.profileId !== profile.id),
+        matches: prev.matches.filter((match) => match.profileId !== profile.id),
+        chats,
+        unread,
+        newMatches: prev.newMatches.filter((id) => id !== profile.id),
+        blocked: prev.blocked.filter((id) => id !== profile.id),
+        reported: prev.reported.filter((id) => id !== profile.id),
+      };
+    });
+  }, []);
+
   // ---- tabs ----
 
   const handleTabChange = useCallback(
@@ -385,7 +425,7 @@ export default function App(): React.JSX.Element {
   const matchItems = useMemo<MatchListItem[]>(() => {
     return store.matches
       .map((match) => {
-        const profile = profileById(match.profileId);
+        const profile = findIn(allProfiles, match.profileId);
         if (!profile) {
           return null;
         }
@@ -404,10 +444,10 @@ export default function App(): React.JSX.Element {
         const bAt = b.lastMessage ? b.lastMessage.at : b.match.at;
         return bAt - aAt;
       });
-  }, [store.matches, store.chats, store.unread, store.newMatches]);
+  }, [allProfiles, store.matches, store.chats, store.unread, store.newMatches]);
 
   const openChatProfile =
-    openChatId !== null ? profileById(openChatId) : undefined;
+    openChatId !== null ? findIn(allProfiles, openChatId) : undefined;
   const showChat = tab === "matches" && openChatProfile !== undefined;
 
   return (
@@ -480,6 +520,9 @@ export default function App(): React.JSX.Element {
                     <button type="button" className="deck-empty-button" onClick={resetSwipes}>
                       リセットする
                     </button>
+                    <button type="button" className="deck-empty-link" onClick={() => setAddUserOpen(true)}>
+                      ユーザーを追加する
+                    </button>
                   </>
                 ) : (
                   <>
@@ -499,7 +542,11 @@ export default function App(): React.JSX.Element {
             )}
           </main>
         ) : tab === "matches" ? (
-          <MatchesScreen items={matchItems} onOpenChat={openChat} />
+          <MatchesScreen
+            items={matchItems}
+            onOpenChat={openChat}
+            onAddUser={() => setAddUserOpen(true)}
+          />
         ) : (
           <ProfileScreen
             myProfile={store.myProfile}
@@ -508,6 +555,8 @@ export default function App(): React.JSX.Element {
               setStore((prev) => ({ ...prev, myProfile: profile }))
             }
             onResetSwipes={resetSwipes}
+            customProfiles={store.customProfiles}
+            onDeleteCustom={deleteCustomProfile}
           />
         )}
 
@@ -539,6 +588,12 @@ export default function App(): React.JSX.Element {
           onBlock={handleBlock}
           onReport={handleReport}
           onClose={() => setMenuProfile(null)}
+        />
+
+        <AddUserSheet
+          open={addUserOpen}
+          onAdd={addCustomProfile}
+          onClose={() => setAddUserOpen(false)}
         />
 
         <InstallSheet open={installSheetOpen} isIOS={isIOS} onClose={() => setInstallSheetOpen(false)} />

@@ -1,4 +1,4 @@
-import type { MyProfile } from "./types/profile";
+import type { MyProfile, Profile } from "./types/profile";
 
 export type SwipeAction = "like" | "pass" | "super";
 
@@ -35,6 +35,7 @@ export type JunderState = {
   filters: Filters;
   blocked: number[];
   reported: number[];
+  customProfiles: Profile[];
 };
 
 export const STORAGE_KEY = "junder-v1";
@@ -57,6 +58,7 @@ export const defaultState: JunderState = {
   filters: { maxDistance: MAX_DISTANCE_LIMIT, tag: null },
   blocked: [],
   reported: [],
+  customProfiles: [],
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -154,6 +156,22 @@ export function loadState(): JunderState {
       },
       blocked: toNumberArray(parsed.blocked),
       reported: toNumberArray(parsed.reported),
+      customProfiles: Array.isArray(parsed.customProfiles)
+        ? parsed.customProfiles.filter(
+            (item): item is Profile =>
+              isRecord(item) &&
+              typeof item.id === "number" &&
+              typeof item.name === "string" &&
+              typeof item.age === "number" &&
+              typeof item.bio === "string" &&
+              typeof item.image === "string" &&
+              item.image.startsWith("data:image/") &&
+              typeof item.matchRate === "number" &&
+              typeof item.distanceKm === "number" &&
+              Array.isArray(item.tags) &&
+              Array.isArray(item.replies)
+          )
+        : [],
     };
   } catch {
     return defaultState;

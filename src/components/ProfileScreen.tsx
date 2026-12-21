@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { MyProfile } from "../types/profile";
+import type { MyProfile, Profile } from "../types/profile";
 import { APP_VERSION } from "./Header";
 import "./ProfileScreen.css";
 
@@ -9,6 +9,8 @@ type ProfileScreenProps = {
   tagPool: string[];
   onSave: (profile: MyProfile) => void;
   onResetSwipes: () => void;
+  customProfiles: Profile[];
+  onDeleteCustom: (profile: Profile) => void;
 };
 
 export function ProfileScreen({
@@ -16,6 +18,8 @@ export function ProfileScreen({
   tagPool,
   onSave,
   onResetSwipes,
+  customProfiles,
+  onDeleteCustom,
 }: ProfileScreenProps): React.JSX.Element {
   const [name, setName] = useState(myProfile.name);
   const [age, setAge] = useState(String(myProfile.age));
@@ -119,6 +123,30 @@ export function ProfileScreen({
       <button type="button" className="profile-save" onClick={handleSave}>
         {saved ? "保存しました" : "保存する"}
       </button>
+
+      {customProfiles.length > 0 && (
+        <div className="profile-custom">
+          <span className="profile-label">追加したユーザー</span>
+          <ul className="custom-list">
+            {customProfiles.map((profile) => (
+              <li key={profile.id} className="custom-row">
+                <img src={profile.image} alt="" className="custom-thumb" />
+                <span className="custom-name">
+                  {profile.name}, {profile.age}
+                </span>
+                <button
+                  type="button"
+                  className="custom-delete"
+                  onClick={() => onDeleteCustom(profile)}
+                  aria-label={`${profile.name}を削除`}
+                >
+                  削除
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="profile-data">
         <button type="button" className="profile-reset" onClick={onResetSwipes}>
