@@ -8,7 +8,10 @@
 .phone-frame {
   position: relative;
   width: min(100vw, 430px);
-  min-height: 100svh;
+  /* 高さをビューポートに固定し、各画面が内部スクロールするようにする。
+     min-height だと内容の長い画面（チャット等）で枠ごと伸びてしまい、
+     固定フッターや入力バーが画面下部に残らない */
+  height: 100svh;
   background: #fff;
   display: flex;
   flex-direction: column;
@@ -21,6 +24,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* 固定タブバーにアクションボタンが隠れないよう下部に余白を取る */
+  padding-bottom: var(--tab-bar-offset);
 }
 
 .card-stack {
@@ -105,8 +110,4 @@
   padding: 6px;
 }
 
-@media (min-width: 480px) {
-  .phone-frame {
-    min-height: 100svh;
-  }
-}
+

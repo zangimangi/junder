@@ -7,6 +7,9 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* 固定タブバー（フッター）の高さ。内容側の余白確保に使う */
+  --tab-bar-offset: calc(64px + env(safe-area-inset-bottom));
 }
 
 * {
@@ -30,6 +33,14 @@ body {
 
 button {
   font: inherit;
+}
+
+/* iOS Safari はフォントサイズが16px未満の入力欄にフォーカスすると
+   自動でズームしてしまうため、入力欄のフォントサイズは16px以上に統一する */
+input,
+textarea,
+select {
+  font-size: 16px;
 }
 
 img {

@@ -3,7 +3,8 @@
   min-height: 0;
   overflow-y: auto;
   background: #fff;
-  padding: 22px 20px 28px;
+  /* 固定タブバーに末尾が隠れないよう下部に余白を取る */
+  padding: 22px 20px calc(28px + var(--tab-bar-offset));
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -49,7 +50,8 @@
   border: 1.5px solid #e4e6ec;
   border-radius: 12px;
   padding: 11px 13px;
-  font-size: 15px;
+  /* 16px未満だと iOS Safari がフォーカス時に自動ズームする */
+  font-size: 16px;
   font-family: inherit;
   outline: none;
   background: #fafafc;

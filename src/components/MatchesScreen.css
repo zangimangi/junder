@@ -3,6 +3,8 @@
   min-height: 0;
   overflow-y: auto;
   background: #fff;
+  /* 固定タブバーに末尾の行が隠れないよう下部に余白を取る */
+  padding-bottom: var(--tab-bar-offset);
 }
 
 .screen-heading {
