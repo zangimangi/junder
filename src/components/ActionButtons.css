@@ -1,54 +1,62 @@
 .action-buttons {
   display: flex;
   justify-content: center;
-  gap: 24px;
-  margin-top: auto;
-  padding-top: 12px;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: #fff;
 }
 
 .action-button {
-  width: 78px;
-  height: 78px;
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 2rem;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.95);
-  color: #111827;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: transform 0.15s ease;
+  padding: 0;
 }
 
 .action-button:active {
-  transform: scale(0.94);
+  transform: scale(0.9);
 }
 
-.action-button:hover {
-  transform: scale(1.06);
+.action-button.large {
+  width: 64px;
+  height: 64px;
 }
 
-.nope {
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.16);
+.action-button.small {
+  width: 48px;
+  height: 48px;
 }
 
-.like {
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.16);
+.action-button.rewind {
+  color: #ffc629;
 }
 
-@media (max-width: 480px) {
-  .action-buttons {
-    gap: 20px;
-  }
+.action-button.rewind:disabled {
+  color: #d8dce3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+  cursor: default;
+}
 
-  .action-button {
-    width: 72px;
-    height: 72px;
-    font-size: 1.8rem;
-  }
+.action-button.rewind:disabled:active {
+  transform: none;
+}
+
+.action-button.nope {
+  color: #ff4458;
+}
+
+.action-button.super {
+  color: #2db9ff;
+}
+
+.action-button.like {
+  color: #2ee06f;
 }

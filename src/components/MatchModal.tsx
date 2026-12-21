@@ -1,4 +1,5 @@
 import type { Profile } from "../types/profile";
+import { FlameIcon } from "./icons";
 
 import "./MatchModal.css";
 
@@ -20,25 +21,21 @@ export function MatchModal({
   return (
     <div className="match-overlay">
       <div className="match-modal">
-        <h1>It's a Junder!</h1>
+        <div className="match-flame">
+          <FlameIcon size={44} />
+        </div>
+        <h1 className="match-title">It's a Match!</h1>
 
-        <p>
+        <p className="match-sub">
           You and {profile.name} liked each other.
         </p>
 
         <div className="match-images">
-          <img
-            src={profile.image}
-            alt={profile.name}
-          />
+          <img src={profile.image} alt={profile.name} />
         </div>
 
-        <button
-          type="button"
-          className="match-button"
-          onClick={onClose}
-        >
-          Continue
+        <button type="button" className="match-button" onClick={onClose}>
+          スワイプを続ける
         </button>
       </div>
     </div>

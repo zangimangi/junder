@@ -1,0 +1,104 @@
+.install-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.install-sheet {
+  width: min(100vw, 430px);
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+  animation: sheetUp 0.28s ease;
+}
+
+.install-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.install-sheet-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #21262e;
+}
+
+.install-steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: #424a56;
+  line-height: 1.5;
+}
+
+.step-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff0f4;
+  color: #fd267a;
+  display: grid;
+  place-items: center;
+}
+
+.step-num {
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.install-close {
+  width: 100%;
+  border: none;
+  padding: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fd267a, #ff7854);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-close:active {
+  transform: scale(0.98);
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

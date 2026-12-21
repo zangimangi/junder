@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 import "./Notification.css";
 
 type NotificationProps = {
   active: boolean;
+  forcedMessage?: string | null;
 };
 
 const notifications: string[] = [
@@ -16,6 +17,7 @@ const notifications: string[] = [
 
 export const Notification = ({
   active,
+  forcedMessage,
 }: NotificationProps): JSX.Element | null => {
   const [message, setMessage] = useState("");
 
@@ -24,10 +26,11 @@ export const Notification = ({
       return;
     }
 
-    const random =
+    const next =
+      forcedMessage ??
       notifications[Math.floor(Math.random() * notifications.length)];
 
-    setMessage(random);
+    setMessage(next);
 
     const timer = window.setTimeout(() => {
       setMessage("");
@@ -36,7 +39,7 @@ export const Notification = ({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [active]);
+  }, [active, forcedMessage]);
 
   if (!message) {
     return null;

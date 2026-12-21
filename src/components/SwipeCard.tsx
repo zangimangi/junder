@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useSwipe } from "../hooks/useSwipe";
 import type { Profile } from "../types/profile";
@@ -6,42 +6,88 @@ import type { Profile } from "../types/profile";
 import "./SwipeCard.css";
 
 type SwipeDirection = "left" | "right";
+export type CardAction = "like" | "nope" | "super";
+
+export type ActionSignal = {
+  action: CardAction;
+  nonce: number;
+};
 
 type SwipeCardProps = {
   profile: Profile;
   onSwipe: (direction: SwipeDirection) => void;
+  actionSignal: ActionSignal | null;
+};
+
+type FlyState = {
+  dir: 1 | -1;
+  super: boolean;
 };
 
 export function SwipeCard({
   profile,
   onSwipe,
+  actionSignal,
 }: SwipeCardProps): React.JSX.Element {
-  const {
-    position,
-    startDrag,
-    moveDrag,
-    endDrag,
-  } = useSwipe();
+  const { position, isDragging, startDrag, moveDrag, endDrag } = useSwipe();
 
   const draggingRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchDirectionRef = useRef<"horizontal" | "vertical" | "none">("none");
+  const flyingRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const seenNonceRef = useRef<number>(actionSignal?.nonce ?? 0);
 
-  const handleMouseDown = (
-    event: React.MouseEvent<HTMLDivElement>
-  ): void => {
+  const [fly, setFly] = useState<FlyState | null>(null);
+
+  const startFly = (direction: SwipeDirection, isSuper: boolean): void => {
+    if (flyingRef.current) {
+      return;
+    }
+    flyingRef.current = true;
+    setFly({ dir: direction === "right" ? 1 : -1, super: isSuper });
+    timerRef.current = window.setTimeout(() => {
+      flyingRef.current = false;
+      setFly(null);
+      onSwipe(direction);
+    }, 280);
+  };
+
+  useEffect(() => {
+    if (actionSignal === null) {
+      return;
+    }
+    if (actionSignal.nonce === seenNonceRef.current) {
+      return;
+    }
+    seenNonceRef.current = actionSignal.nonce;
+    if (actionSignal.action === "nope") {
+      startFly("left", false);
+    } else {
+      startFly("right", actionSignal.action === "super");
+    }
+    // startFly is stable enough for this signal-driven effect
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionSignal]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (flyingRef.current) return;
     draggingRef.current = true;
-
     startDrag(event.clientX, event.clientY);
   };
 
-  const handleMouseMove = (
-    event: React.MouseEvent<HTMLDivElement>
-  ): void => {
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (!draggingRef.current) {
       return;
     }
-
     moveDrag(event.clientX, event.clientY);
   };
 
@@ -49,35 +95,26 @@ export function SwipeCard({
     if (!draggingRef.current) {
       return;
     }
-
     draggingRef.current = false;
-
     const result = endDrag();
-
     if (result !== null) {
-      onSwipe(result);
+      startFly(result, false);
     }
   };
 
-  const handleTouchStart = (
-    event: React.TouchEvent<HTMLDivElement>
-  ): void => {
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>): void => {
+    if (flyingRef.current) return;
     const touch = event.touches[0];
-
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
     touchDirectionRef.current = "none";
     startDrag(touch.clientX, touch.clientY);
   };
 
-  const handleTouchMove = (
-    event: React.TouchEvent<HTMLDivElement>
-  ): void => {
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>): void => {
     const touch = event.touches[0];
-
     if (!touchStartRef.current) {
       return;
     }
-
     const deltaX = touch.clientX - touchStartRef.current.x;
     const deltaY = touch.clientY - touchStartRef.current.y;
 
@@ -98,21 +135,28 @@ export function SwipeCard({
   const handleTouchEnd = (): void => {
     touchStartRef.current = null;
     touchDirectionRef.current = "none";
-
     const result = endDrag();
-
     if (result !== null) {
-      onSwipe(result);
+      startFly(result, false);
     }
   };
 
   const rotation = position.x / 20;
 
+  const transform =
+    fly !== null
+      ? `translate(${fly.dir * 140}%, ${fly.dir * 6}%) rotate(${fly.dir * 18}deg)`
+      : `translate(${position.x}px, ${position.y}px) rotate(${rotation}deg)`;
+
+  const likeOpacity = fly !== null && fly.dir === 1 ? 1 : Math.min(Math.max(position.x / 100, 0), 1);
+  const nopeOpacity = fly !== null && fly.dir === -1 ? 1 : Math.min(Math.max(-position.x / 100, 0), 1);
+
   return (
     <div
       className="swipe-card"
       style={{
-        transform: `translate(${position.x}px, ${position.y}px) rotate(${rotation}deg)`,
+        transform,
+        transition: fly !== null ? "transform 0.28s ease-in" : isDragging ? "none" : "transform 0.2s ease",
       }}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
@@ -122,29 +166,27 @@ export function SwipeCard({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {position.x > 40 && (
-        <div className="badge like-badge">
-          LIKE
-        </div>
-      )}
+      <img src={profile.image} alt={profile.name} className="profile-image" draggable={false} />
 
-      {position.x < -40 && (
-        <div className="badge nope-badge">
+      {(position.x > 40 || (fly !== null && fly.dir === 1)) &&
+        (fly?.super ? (
+          <div className="badge super-badge">SUPER LIKE</div>
+        ) : (
+          <div className="badge like-badge" style={{ opacity: likeOpacity }}>
+            LIKE
+          </div>
+        ))}
+
+      {(position.x < -40 || (fly !== null && fly.dir === -1)) && (
+        <div className="badge nope-badge" style={{ opacity: nopeOpacity }}>
           NOPE
         </div>
       )}
 
-      <img
-        src={profile.image}
-        alt={profile.name}
-        className="profile-image"
-      />
-
       <div className="card-content">
         <h2>
-          {profile.name}, {profile.age}
+          {profile.name} <span className="card-age">{profile.age}</span>
         </h2>
-
         <p>{profile.bio}</p>
       </div>
     </div>
