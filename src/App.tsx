@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Header } from "./components/Header";
-import { Notification } from "./components/Notification";
 import { SwipeCard, type ActionSignal, type CardAction } from "./components/SwipeCard";
 import { MatchModal } from "./components/MatchModal";
 import { ActionButtons } from "./components/ActionButtons";
@@ -67,9 +66,6 @@ export default function App(): React.JSX.Element {
   const [matchedProfile, setMatchedProfile] = useState<Profile | null>(null);
   const [matchOpen, setMatchOpen] = useState<boolean>(false);
 
-  const [notificationSeed, setNotificationSeed] = useState<number>(0);
-  const [forcedNotification, setForcedNotification] = useState<string | null>(null);
-
   const [actionSignal, setActionSignal] = useState<ActionSignal | null>(null);
   const lastActionRef = useRef<CardAction>("like");
 
@@ -131,11 +127,6 @@ export default function App(): React.JSX.Element {
     setInstallSheetOpen(true);
   }, []);
 
-  const notify = useCallback((message: string | null): void => {
-    setForcedNotification(message);
-    setNotificationSeed((prev) => prev + 1);
-  }, []);
-
   // ---- deck ----
 
   const allProfiles = profiles;
@@ -174,12 +165,6 @@ export default function App(): React.JSX.Element {
       const action = direction === "left" ? "pass" : wasSuper ? "super" : "like";
       lastActionRef.current = "like";
 
-      notify(
-        wasSuper && direction === "right"
-          ? `${profile.name} にスーパーライクを送りました`
-          : null
-      );
-
       let matched = false;
       if (direction === "right") {
         const alreadyMatched = store.matches.some(
@@ -208,7 +193,7 @@ export default function App(): React.JSX.Element {
         setMatchOpen(true);
       }
     },
-    [currentProfile, store.matches, notify]
+    [currentProfile, store.matches]
   );
 
   const handleAction = useCallback((action: CardAction): void => {
@@ -344,9 +329,8 @@ export default function App(): React.JSX.Element {
       if (openChatIdRef.current === profile.id) {
         setOpenChatId(null);
       }
-      notify(`${profile.name}をブロックしました`);
     },
-    [notify]
+    []
   );
 
   const handleReport = useCallback(
@@ -358,9 +342,8 @@ export default function App(): React.JSX.Element {
           ? prev.reported
           : [...prev.reported, profile.id],
       }));
-      notify("通報を受け付けました");
     },
-    [notify]
+    []
   );
 
   // ---- tabs ----
@@ -420,8 +403,6 @@ export default function App(): React.JSX.Element {
           onFilter={tab === "discover" && !showChat ? () => setFilterOpen(true) : undefined}
           filterActive={filterActive}
         />
-
-        <Notification key={notificationSeed} active={true} forcedMessage={forcedNotification} />
 
         {showChat ? (
           <ChatScreen
