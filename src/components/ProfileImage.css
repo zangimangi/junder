@@ -1,0 +1,30 @@
+/* 画像が見つからないときのフォールバック（イニシャル表示）。
+   サイズや形は、img に付けていた既存クラス（.profile-image 等）が引き継ぐ。 */
+.profile-image-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fd267a 0%, #ff7854 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* カード全面表示のときは大きく */
+.profile-image-fallback.profile-image,
+.profile-image-fallback.preview-image {
+  font-size: 6rem;
+}
+
+/* マッチモーダルの丸写真（.match-images img と同じ見た目にする） */
+.match-images .profile-image-fallback {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  font-size: 3.2rem;
+  box-sizing: border-box;
+}

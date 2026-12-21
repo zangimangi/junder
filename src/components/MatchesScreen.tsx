@@ -1,5 +1,6 @@
 import type { Profile } from "../types/profile";
 import { formatTime, type ChatMessage, type MatchRecord } from "../store";
+import { ProfileImage } from "./ProfileImage";
 import "./MatchesScreen.css";
 
 export type MatchListItem = {
@@ -34,7 +35,7 @@ export function MatchesScreen({ items, onOpenChat }: MatchesScreenProps): React.
               onClick={() => onOpenChat(profile)}
             >
               <span className="match-avatar-wrap">
-                <img src={profile.image} alt={profile.name} className="match-avatar" />
+                <ProfileImage profile={profile} className="match-avatar" />
                 {isNew && <span className="match-new-dot" />}
               </span>
               <span className="match-row-main">

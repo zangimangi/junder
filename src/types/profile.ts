@@ -9,7 +9,7 @@ export type Profile = {
   age: number;
   /** 一言（自己紹介） */
   bio: string;
-  /** 画像（読み込んだ画像ファイル） */
+  /** 画像のファイル名（例 "jun1.png"。src/data/images/ に置いたファイル名を書く） */
   image: string;
   /** マッチ率 0〜1（いいねしたときにマッチする確率） */
   matchRate: number;

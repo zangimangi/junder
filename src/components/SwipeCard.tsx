@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSwipe } from "../hooks/useSwipe";
 import type { Profile } from "../types/profile";
 import { DotsIcon, PinIcon } from "./icons";
+import { ProfileImage } from "./ProfileImage";
 
 import "./SwipeCard.css";
 
@@ -169,7 +170,7 @@ export function SwipeCard({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <img src={profile.image} alt={profile.name} className="profile-image" draggable={false} />
+      <ProfileImage profile={profile} className="profile-image" />
 
       {(position.x > 40 || (fly !== null && fly.dir === 1)) &&
         (fly?.super ? (

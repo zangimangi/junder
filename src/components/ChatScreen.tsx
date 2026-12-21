@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Profile } from "../types/profile";
 import { formatTime, type ChatMessage } from "../store";
 import { BackIcon, SendIcon } from "./icons";
+import { ProfileImage } from "./ProfileImage";
 import "./ChatScreen.css";
 
 type ChatScreenProps = {
@@ -45,7 +46,7 @@ export function ChatScreen({
         <button type="button" className="chat-back" onClick={onBack} aria-label="戻る">
           <BackIcon size={24} />
         </button>
-        <img src={profile.image} alt={profile.name} className="chat-header-avatar" />
+        <ProfileImage profile={profile} className="chat-header-avatar" />
         <span className="chat-header-name">
           {profile.name}, {profile.age}
         </span>
@@ -67,7 +68,7 @@ export function ChatScreen({
               className={`chat-row ${message.from === "me" ? "is-me" : "is-them"}`}
             >
               {message.from === "them" && (
-                <img src={profile.image} alt="" className="chat-msg-avatar" />
+                <ProfileImage profile={profile} alt="" className="chat-msg-avatar" />
               )}
               <div className="chat-bubble-wrap">
                 <div className="chat-bubble">{message.text}</div>
@@ -81,7 +82,7 @@ export function ChatScreen({
         })}
         {typing && (
           <div className="chat-row is-them">
-            <img src={profile.image} alt="" className="chat-msg-avatar" />
+            <ProfileImage profile={profile} alt="" className="chat-msg-avatar" />
             <div className="chat-bubble chat-typing" aria-label="入力中">
               <span />
               <span />

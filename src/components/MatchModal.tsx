@@ -1,5 +1,6 @@
 import type { Profile } from "../types/profile";
 import { FlameIcon } from "./icons";
+import { ProfileImage } from "./ProfileImage";
 
 import "./MatchModal.css";
 
@@ -33,7 +34,7 @@ export function MatchModal({
         </p>
 
         <div className="match-images">
-          <img src={profile.image} alt={profile.name} />
+          <ProfileImage profile={profile} />
         </div>
 
         {onSendMessage && (

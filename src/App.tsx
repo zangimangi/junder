@@ -11,6 +11,7 @@ import { ChatScreen } from "./components/ChatScreen";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { FilterSheet } from "./components/FilterSheet";
 import { CardMenuSheet } from "./components/CardMenuSheet";
+import { ProfileImage } from "./components/ProfileImage";
 
 import { allTags, profiles } from "./data/profiles";
 import {
@@ -443,7 +444,7 @@ export default function App(): React.JSX.Element {
 
                           {!isTopCard && (
                             <div className="preview-card">
-                              <img src={profile.image} alt={profile.name} className="preview-image" />
+                              <ProfileImage profile={profile} className="preview-image" />
                             </div>
                           )}
                         </div>
