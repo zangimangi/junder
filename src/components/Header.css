@@ -26,6 +26,36 @@
   padding: 6px;
 }
 
+.header-icon-button {
+  position: relative;
+  border: none;
+  background: none;
+  color: #9aa1ad;
+  display: inline-flex;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.header-icon-button:active {
+  transform: scale(0.94);
+}
+
+.header-icon-button.is-active {
+  color: #fd267a;
+}
+
+.header-icon-button.is-active::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fd267a;
+  border: 1.5px solid #fff;
+}
+
 .brand-block {
   display: flex;
   align-items: center;

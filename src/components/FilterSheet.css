@@ -1,0 +1,109 @@
+.sheet-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  animation: sheetUp 0.25s ease;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ddd;
+  margin: 0 auto 12px;
+}
+
+.sheet-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.filter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 14px;
+}
+
+.filter-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #424a56;
+}
+
+.filter-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fd267a;
+}
+
+.filter-range {
+  width: 100%;
+  margin: 10px 0 4px;
+  accent-color: #fd267a;
+  height: 28px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.filter-chip {
+  border: 1.5px solid #dfe2e9;
+  background: #fff;
+  color: #424a56;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-chip.is-selected {
+  border-color: #fd267a;
+  background: #fff0f6;
+  color: #fd267a;
+}
+
+.sheet-done {
+  width: 100%;
+  margin-top: 22px;
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  background: linear-gradient(90deg, #fd267a, #ff7854);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sheet-done:active {
+  transform: scale(0.98);
+}

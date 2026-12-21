@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useSwipe } from "../hooks/useSwipe";
 import type { Profile } from "../types/profile";
+import { DotsIcon, PinIcon } from "./icons";
 
 import "./SwipeCard.css";
 
@@ -17,6 +18,7 @@ type SwipeCardProps = {
   profile: Profile;
   onSwipe: (direction: SwipeDirection) => void;
   actionSignal: ActionSignal | null;
+  onMenu: (profile: Profile) => void;
 };
 
 type FlyState = {
@@ -28,6 +30,7 @@ export function SwipeCard({
   profile,
   onSwipe,
   actionSignal,
+  onMenu,
 }: SwipeCardProps): React.JSX.Element {
   const { position, isDragging, startDrag, moveDrag, endDrag } = useSwipe();
 
@@ -183,11 +186,36 @@ export function SwipeCard({
         </div>
       )}
 
+      <button
+        type="button"
+        className="card-menu-button"
+        aria-label={`${profile.name}のメニュー`}
+        onMouseDown={(event) => event.stopPropagation()}
+        onTouchStart={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          onMenu(profile);
+        }}
+      >
+        <DotsIcon size={20} />
+      </button>
+
       <div className="card-content">
         <h2>
           {profile.name} <span className="card-age">{profile.age}</span>
         </h2>
         <p>{profile.bio}</p>
+        <div className="card-meta">
+          <span className="card-distance">
+            <PinIcon size={14} />
+            {profile.distanceKm} km
+          </span>
+          {profile.tags.map((tag) => (
+            <span key={tag} className="card-tag">
+              {tag}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

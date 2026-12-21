@@ -7,12 +7,14 @@ type MatchModalProps = {
   open: boolean;
   profile: Profile | null;
   onClose: () => void;
+  onSendMessage?: (profile: Profile) => void;
 };
 
 export function MatchModal({
   open,
   profile,
   onClose,
+  onSendMessage,
 }: MatchModalProps): React.JSX.Element | null {
   if (!open || profile === null) {
     return null;
@@ -34,7 +36,17 @@ export function MatchModal({
           <img src={profile.image} alt={profile.name} />
         </div>
 
-        <button type="button" className="match-button" onClick={onClose}>
+        {onSendMessage && (
+          <button
+            type="button"
+            className="match-button"
+            onClick={() => onSendMessage(profile)}
+          >
+            メッセージを送る
+          </button>
+        )}
+
+        <button type="button" className="match-button secondary" onClick={onClose}>
           スワイプを続ける
         </button>
       </div>

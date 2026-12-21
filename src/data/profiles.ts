@@ -9,6 +9,14 @@ export const profiles: Profile[] = [
     bio: "ゲームとラーメンを愛しています。",
     image: profileImages.jun1,
     matchRate: 0.85,
+    distanceKm: 2,
+    tags: ["ゲーム", "ラーメン", "映画"],
+    replies: [
+      "マッチありがとう！よろしくね",
+      "最近はゲームばっかりやってる笑 おすすめある？",
+      "ラーメン食べに行こうよ、二郎系好き？",
+      "映画も好きだよ、この前観たやつめっちゃ良かった",
+    ],
   },
   {
     id: 2,
@@ -17,6 +25,14 @@ export const profiles: Profile[] = [
     bio: "週末は友達と飲みに行くのが好きです。",
     image: profileImages.jun2,
     matchRate: 0.6,
+    distanceKm: 5,
+    tags: ["飲み", "旅行", "音楽"],
+    replies: [
+      "よろしく！マッチ嬉しい",
+      "週末だいたい飲んでる笑 今度一緒どう？",
+      "旅行好き？この前行ったとこ最高だった",
+      "音楽は何聴く？フェスとか行く？",
+    ],
   },
   {
     id: 3,
@@ -25,6 +41,14 @@ export const profiles: Profile[] = [
     bio: "よくメロいって言われます！",
     image: profileImages.jun3,
     matchRate: 0.6,
+    distanceKm: 1,
+    tags: ["ファッション", "カフェ", "音楽"],
+    replies: [
+      "マッチありがと〜！話そ",
+      "カフェ巡り好きなんだ、近所のいいとこ知ってるよ",
+      "服見るの好き？今度セール行かない？",
+      "おすすめの曲送るね、聴いてみて",
+    ],
   },
   {
     id: 4,
@@ -33,6 +57,14 @@ export const profiles: Profile[] = [
     bio: "週128は筋トレしてますよ",
     image: profileImages.jun4,
     matchRate: 0.6,
+    distanceKm: 8,
+    tags: ["筋トレ", "スポーツ", "料理"],
+    replies: [
+      "マッチありがとうございます！",
+      "今日もジム行ってきた。そっちは運動する？",
+      "プロテイン何味派？俺はチョコ一択",
+      "自炊するよ、鶏むねのレシピ交換しよ",
+    ],
   },
   {
     id: 5,
@@ -41,6 +73,14 @@ export const profiles: Profile[] = [
     bio: "ウェイ系の陽キャです！お酒強い人と仲良くなりたいです！",
     image: profileImages.jun5,
     matchRate: 0.6,
+    distanceKm: 3,
+    tags: ["飲み", "カラオケ", "旅行"],
+    replies: [
+      "イェーイ！マッチありがと！",
+      "お酒強い？今度飲み行こうよ！",
+      "カラオケ行こ！最近の曲だいたい歌えるよ",
+      "ノリいい人好き！よろしくね",
+    ],
   },
   {
     id: 6,
@@ -49,6 +89,14 @@ export const profiles: Profile[] = [
     bio: "猫ミーム真似してみたり。",
     image: profileImages.jun6,
     matchRate: 0.6,
+    distanceKm: 12,
+    tags: ["アニメ", "ゲーム", "猫"],
+    replies: [
+      "マッチありがとう、よろしく",
+      "猫ミーム知ってる？あれ永遠に見れる",
+      "今期アニメ何見てる？",
+      "ゲームする？たまに通話しながらやるの好き",
+    ],
   },
   {
     id: 7,
@@ -57,5 +105,17 @@ export const profiles: Profile[] = [
     bio: "男らしい顔してるってよく言われます！",
     image: profileImages.jun7,
     matchRate: 0.6,
+    distanceKm: 6,
+    tags: ["筋トレ", "映画", "ドライブ"],
+    replies: [
+      "よろしく！マッチしてくれてありがとう",
+      "ドライブ好きなんだ、今度海まで行かない？",
+      "映画はアクション派。そっちは？",
+      "見た目怖いって言われるけど中身は普通だよ笑",
+    ],
   },
 ];
+
+export const allTags: string[] = Array.from(
+  new Set(profiles.flatMap((profile) => profile.tags))
+);

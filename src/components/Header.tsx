@@ -1,20 +1,33 @@
-import { DownloadIcon, FlameIcon, UserIcon } from "./icons";
+import { DownloadIcon, FlameIcon, SlidersIcon, UserIcon } from "./icons";
 import "./Header.css";
 
-export const APP_VERSION = "v2.0.0";
+export const APP_VERSION = "v3.0.0";
 
 type HeaderProps = {
   showInstall: boolean;
   onInstall: () => void;
+  onFilter?: () => void;
+  filterActive?: boolean;
 };
 
-export const Header = ({ showInstall, onInstall }: HeaderProps): React.JSX.Element => {
+export const Header = ({ showInstall, onInstall, onFilter, filterActive }: HeaderProps): React.JSX.Element => {
   return (
     <header className="header">
-      <div className="header-side header-left" aria-hidden="true">
-        <span className="header-icon-ghost">
-          <UserIcon size={25} />
-        </span>
+      <div className="header-side header-left">
+        {onFilter ? (
+          <button
+            type="button"
+            className={`header-icon-button${filterActive ? " is-active" : ""}`}
+            onClick={onFilter}
+            aria-label="絞り込み"
+          >
+            <SlidersIcon size={24} />
+          </button>
+        ) : (
+          <span className="header-icon-ghost" aria-hidden="true">
+            <UserIcon size={25} />
+          </span>
+        )}
       </div>
       <div className="brand-block">
         <FlameIcon size={30} />

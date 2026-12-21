@@ -1,0 +1,36 @@
+.menu-sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+  animation: sheetUp 0.25s ease;
+}
+
+.menu-sheet-name {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a919d;
+}
+
+.menu-sheet-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 15px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #21262e;
+  cursor: pointer;
+  border-top: 1px solid #f0f0f4;
+}
+
+.menu-sheet-item.danger {
+  color: #ff4458;
+}
+
+.menu-sheet-item:active {
+  opacity: 0.6;
+}

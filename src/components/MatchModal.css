@@ -75,6 +75,14 @@
   transform: scale(0.97);
 }
 
+.match-button.secondary {
+  margin-top: 12px;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+}
+
 @keyframes popIn {
   from {
     opacity: 0;
